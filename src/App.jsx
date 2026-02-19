@@ -1,33 +1,68 @@
-function App() {
+import { STATES } from "./constants";
+import { useGameState, useRotation } from "./hooks";
+import { ParticleBurst } from "./components";
+import { MenuScreen, PlayScreen, GameOverScreen } from "./sections";
+import { keyframes, layout } from "./styles";
+
+/**
+ * Root application component.
+ * Composes hooks → sections → components.
+ */
+export default function App() {
+  const game = useGameState();
+  const { rotationEnabled, toggleRotation } = useRotation(false);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full">
-        <h1 className="text-4xl font-bold text-gray-800 mb-4">
-          Welcome! 🚀
-        </h1>
-        <p className="text-gray-600 mb-6">
-          Your React + Vite + Tailwind CSS project is ready.
-        </p>
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-            React 18
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-            Vite
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-            Tailwind CSS
-          </div>
-        </div>
-        <button className="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
-          Get Started
-        </button>
-      </div>
+    <div style={layout.app}>
+      {/* Inject global keyframes */}
+      <style>{keyframes}</style>
+
+      {/* Particle effects (always mounted) */}
+      <ParticleBurst {...game.particles} />
+
+      {/* ─── Screens ─── */}
+      {game.gameState === STATES.MENU && (
+        <MenuScreen
+          onStartGame={game.startGame}
+          rotationEnabled={rotationEnabled}
+          onToggleRotation={toggleRotation}
+        />
+      )}
+
+      {game.gameState === STATES.PLAYING && (
+        <PlayScreen
+          centerCard={game.centerCard}
+          playerCard={game.playerCard}
+          score={game.score}
+          streak={game.streak}
+          timeLeft={game.timeLeft}
+          config={game.config}
+          cardsRemaining={game.cardsRemaining}
+          correctFlash={game.correctFlash}
+          wrongFlash={game.wrongFlash}
+          cardSeedCenter={game.cardSeedCenter}
+          cardSeedPlayer={game.cardSeedPlayer}
+          flipKeyCenter={game.flipKeyCenter}
+          flipKeyPlayer={game.flipKeyPlayer}
+          rotationEnabled={rotationEnabled}
+          onSymbolClick={game.handleSymbolClick}
+          onGoToMenu={game.goToMenu}
+          onToggleRotation={toggleRotation}
+        />
+      )}
+
+      {game.gameState === STATES.GAME_OVER && (
+        <GameOverScreen
+          timeLeft={game.timeLeft}
+          score={game.score}
+          bestStreak={game.bestStreak}
+          avgTime={game.avgTime}
+          matchTimes={game.matchTimes}
+          config={game.config}
+          onPlayAgain={() => game.startGame(game.difficulty)}
+          onGoToMenu={game.goToMenu}
+        />
+      )}
     </div>
   );
 }
-
-export default App;
